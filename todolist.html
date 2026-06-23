@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do List</title>
+  <style>
+    body {
+      font-family: Arial;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+    }
+    .todo {
+      width:400px;
+      background:#fff;
+      padding:20px;
+      border-radius:15px;
+      box-shadow:0 5px 15px rgba(0,0,0,0.3);
+    }
+    h2 {
+      text-align:center;
+      color:#185a9d;
+    }
+    input {
+      width:250px;
+      padding:8px;
+      border:1px solid #ccc;
+      border-radius:8px;
+    }
+    button {
+      padding:8px 12px;
+      margin-left:5px;
+      background:#185a9d;
+      color:#fff;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+    button:hover { background:#43cea2; }
+    ul { list-style:none; padding:0; margin-top:15px; }
+    li {
+      margin:8px 0;
+      background:#f9f9f9;
+      padding:8px;
+      border-radius:8px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    li.completed { text-decoration: line-through; color: gray; }
+    .actions span {
+      margin-left:10px;
+      cursor:pointer;
+      font-weight:bold;
+    }
+    .edit { color:blue; }
+    .delete { color:red; }
+  </style>
+</head>
+<body>
+  <div class="todo">
+    <h2>My To-Do List</h2>
+    <input type="text" id="taskInput" placeholder="Add new task">
+    <button onclick="addTask()">Add</button>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function renderTasks() {
+      let list = document.getElementById("taskList");
+      list.innerHTML = "";
+      tasks.forEach((task, index) => {
+        let li = document.createElement("li");
+        li.className = task.completed ? "completed" : "";
+        
+        let checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.onchange = () => toggleTask(index);
+
+        let text = document.createElement("span");
+        text.textContent = task.text;
+
+        let actions = document.createElement("div");
+        actions.className = "actions";
+
+        let edit = document.createElement("span");
+        edit.textContent = "✎";
+        edit.className = "edit";
+        edit.onclick = () => editTask(index);
+
+        let del = document.createElement("span");
+        del.textContent = "✖";
+        del.className = "delete";
+        del.onclick = () => deleteTask(index);
+
+        actions.appendChild(edit);
+        actions.appendChild(del);
+
+        li.appendChild(checkbox);
+        li.appendChild(text);
+        li.appendChild(actions);
+        list.appendChild(li);
+      });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function addTask() {
+      let input = document.getElementById("taskInput");
+      let task = input.value.trim();
+      if(task !== "") {
+        tasks.push({ text: task, completed: false });
+        input.value = "";
+        renderTasks();
+      }
+    }
+
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+    }
+
+    function editTask(index) {
+      let newText = prompt("Edit task:", tasks[index].text);
+      if(newText !== null && newText.trim() !== "") {
+        tasks[index].text = newText.trim();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderTasks();
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
